@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect-stats — Gestión Omnicanal de Redes Sociales</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js para visualizaciones interactivas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados ligeros para scrollbars y transiciones suaves */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+        .glass-card {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+    <!-- Contenedor Principal -->
+    <div class="min-h-screen flex flex-col">
+
+        <!-- BARRA SUPERIOR / HEADER -->
+        <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 glass-card border-b border-slate-200 dark:border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                    
+                    <!-- Logo y Título -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white border-2 border-black flex items-center justify-center text-black shadow-sm shrink-0">
+                                <!-- Ícono SVG de eslabones de cadena diagonal entrelazados en línea negra -->
+                                <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <!-- Eslabón inferior izquierdo -->
+                                    <path d="M27.5 23.5L13.5 37.5C9.35786 41.6421 9.35786 48.3579 13.5 52.5C17.6421 56.6421 24.3579 56.6421 28.5 52.5L36.5 44.5C39.2 41.8 40.1 37.9 39.2 34.4" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
+                                    <path d="M35.5 27.5C32.4 24.4 27.6 24.4 24.5 27.5L21.5 30.5" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
+                                    <!-- Eslabón superior derecho -->
+                                    <path d="M36.5 40.5L50.5 26.5C54.6421 22.3579 54.6421 15.6421 50.5 11.5C46.3579 7.35786 39.6421 7.35786 35.5 11.5L27.5 19.5C24.8 22.2 23.9 26.1 24.8 29.6" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
+                                    <path d="M28.5 36.5C31.6 39.6 36.4 39.6 39.5 36.5L42.5 33.5" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
+                                        Connect-stats
+                                    </h1>
+                                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                        Pro Analytics
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                    Autor: <strong class="font-semibold text-indigo-600 dark:text-indigo-400">Julio César Chuquipoma Aguilar</strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Botón tema oscuro móvil -->
+                        <button id="themeToggleMobile" aria-label="Cambiar tema" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Controles Rápidos Header -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <!-- Botón Registrar Métricas (Interacción 1 y 2) -->
+                        <button onclick="openModal('metricsModal')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/25 transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            <span>Registrar Métricas</span>
+                        </button>
+
+                        <!-- Botón Descargar HTML -->
+                        <button onclick="downloadStandaloneHTML()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-500/20 transition active:scale-95" title="Descargar archivo HTML con los datos actuales">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Descargar HTML</span>
+                        </button>
+
+                        <!-- Botón Reiniciar Datos -->
+                        <button onclick="openModal('resetModal')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition" title="Restaurar valores de fábrica">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span class="hidden sm:inline">Reiniciar</span>
+                        </button>
+
+                        <!-- Botón Tema Oscuro Desktop -->
+                        <button id="themeToggleDesktop" aria-label="Cambiar tema" class="hidden md:inline-flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SELECTOR GLOBAL DE RED SOCIAL (FILTRO INTERACTIVO) -->
+                <div class="pb-3 pt-1 flex items-center gap-2 overflow-x-auto no-scrollbar" id="platformFilterBar">
+                    <!-- Se renderiza dinámicamente mediante JS -->
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- TARJETAS KPI GLOBALES / POR PLATAFORMA -->
+            <section aria-label="Indicadores Clave de Rendimiento" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpiGrid">
+                <!-- Se renderizan dinámicamente -->
+            </section>
+
+            <!-- FILA 1: CRECIMIENTO DE SEGUIDORES (FUNCIONALIDAD 1) + VISUALIZACIONES (FUNCIONALIDAD 2) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- FUNCIONALIDAD 1: Registro de seguidores y crecimiento Diario / Semanal / Mensual -->
+                <section class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                                        1. Crecimiento de Seguidores
+                                    </h2>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Evolución neta de audiencia por periodo seleccionado
+                                </p>
+                            </div>
+
+                            <!-- Selector de Periodo: Diario / Semanal / Mensual -->
+                            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 self-start sm:self-auto" role="group" aria-label="Periodo de crecimiento">
+                                <button onclick="setPeriod('daily')" id="btn-period-daily" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                                    Diario
+                                </button>
+                                <button onclick="setPeriod('weekly')" id="btn-period-weekly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                                    Semanal
+                                </button>
+                                <button onclick="setPeriod('monthly')" id="btn-period-monthly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                                    Mensual
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Resumen numérico del periodo -->
+                        <div class="grid grid-cols-3 gap-3 mb-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800" id="followersPeriodSummary">
+                            <!-- Rellenado dinámico -->
+                        </div>
+                    </div>
+
+                    <!-- Gráfico de líneas / área -->
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="followersChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- FUNCIONALIDAD 2: Registro de Visualizaciones de Contenido por Aplicación -->
+                <section class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+                                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                                        2. Visualizaciones de Contenido
+                                    </h2>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Alcance e impresiones totales por plataforma
+                                </p>
+                            </div>
+                            <button onclick="openModal('metricsModal', 'views')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-50 text-cyan-700 hover:bg-cyan-100 dark:bg-cyan-950/60 dark:text-cyan-300 dark:hover:bg-cyan-900/60 border border-cyan-200 dark:border-cyan-800 transition">
+                                + Sumar vistas
+                            </button>
+                        </div>
+
+                        <!-- Gráfico de Barras Comparativo -->
+                        <div class="relative h-52 w-full mb-4">
+                            <canvas id="viewsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Mini-tarjetas de desglose rápido por app -->
+                    <div class="space-y-2" id="viewsBreakdownList">
+                        <!-- Renderizado dinámico -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- FILA 2: INTERACCIONES SEGUIDORES VS NO SEGUIDORES (FUNCIONALIDAD 3) + COMPARTIDOS/REPOSTEADOS (FUNCIONALIDAD 4) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- FUNCIONALIDAD 3: Interacciones de Seguidores vs No Seguidores (Me gusta y Compartidos) -->
+                <section class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                                        3. Seguidores vs. No Seguidores
+                                    </h2>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Origen de interacciones por tipo de audiencia
+                                </p>
+                            </div>
+
+                            <!-- Alternador Me gusta / Compartidos -->
+                            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 self-start sm:self-auto">
+                                <button onclick="setAudienceMetric('likes')" id="btn-aud-likes" class="aud-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                                    <span>❤️ Me gusta</span>
+                                </button>
+                                <button onclick="setAudienceMetric('shares')" id="btn-aud-shares" class="aud-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                                    <span>🔁 Compartidos</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Indicadores de porcentaje global -->
+                        <div class="grid grid-cols-2 gap-3 mb-4" id="audienceRatioCards">
+                            <!-- Renderizado dinámico -->
+                        </div>
+                    </div>
+
+                    <!-- Gráfico apilado -->
+                    <div class="relative h-60 w-full">
+                        <canvas id="audienceChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- FUNCIONALIDAD 4: Registro de Compartidos o Reposteados del Contenido Publicado -->
+                <section class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                                        4. Compartidos y Reposteados
+                                    </h2>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Viralización y difusión orgánica en cada red social
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-medium text-slate-400 block">Total Global</span>
+                                <span id="totalSharesCounter" class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Tabla / Lista Interactiva con botones para sumar compartidos en tiempo real -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                        <th class="py-2.5 px-2">Plataforma</th>
+                                        <th class="py-2.5 px-2 text-right">Compartidos</th>
+                                        <th class="py-2.5 px-2 text-right hidden sm:table-cell">Tasa Viral</th>
+                                        <th class="py-2.5 px-2 text-right">Acción Rápida</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sharesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+                                    <!-- Filas generadas dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Barra de distribución visual proporcional -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+                            <span>Distribución porcentual de reposteos</span>
+                            <span class="font-medium text-slate-700 dark:text-slate-300">100% Omnicanal</span>
+                        </div>
+                        <div id="sharesProgressBar" class="w-full h-3 rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800 gap-0.5">
+                            <!-- Segmentos dinámicos -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- FILA 3: CANTIDAD DE COMENTARIOS EN LAS ÚLTIMAS PUBLICACIONES (FUNCIONALIDAD 5) -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                                5. Comentarios en las Últimas Publicaciones
+                            </h2>
+                            <span id="totalCommentsBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                                0 comentarios
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                            Monitoreo de conversación reciente, filtrado por red y respuesta interactiva
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Filtro interno de publicaciones -->
+                        <select id="postPlatformSelect" onchange="renderPosts()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Todas las redes</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="facebook">Facebook</option>
+                            <option value="x">X (Twitter)</option>
+                            <option value="tiktok">TikTok</option>
+                            <option value="youtube">YouTube</option>
+                        </select>
+
+                        <!-- Botón Nueva Publicación Simulada -->
+                        <button onclick="openModal('newPostModal')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white transition shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            <span>Nueva Publicación</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid de Publicaciones Recientes -->
+                <div id="postsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Tarjetas de publicaciones generadas dinámicamente -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- PIE DE PÁGINA / FOOTER -->
+        <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-800 dark:text-slate-200">Connect-stats</span>
+                    <span>•</span>
+                    <span>Dashboard Interactivo de Gestión de Redes Sociales</span>
+                </div>
+                <div class="text-center sm:text-right">
+                    Desarrollado por: <span class="font-bold text-indigo-600 dark:text-indigo-400">Julio César Chuquipoma Aguilar</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALES INTERACTIVOS (Sin uso de alert() o confirm())                 -->
+    <!-- ===================================================================== -->
+
+    <!-- MODAL 1: REGISTRAR MÉTRICAS (Seguidores, Vistas, Likes, Compartidos) -->
+    <div id="metricsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Registrar Nuevas Métricas</h3>
+                <button onclick="closeModal('metricsModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="metricsForm" onsubmit="handleMetricsSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Red Social</label>
+                    <select id="metricPlatform" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="instagram">Instagram</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="x">X (Twitter)</option>
+                        <option value="tiktok">TikTok</option>
+                        <option value="youtube">YouTube</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nuevos Seguidores</label>
+                        <input type="number" id="inputNewFollowers" min="0" value="150" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nuevas Vistas</label>
+                        <input type="number" id="inputNewViews" min="0" value="2400" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nuevos Me Gusta</label>
+                        <input type="number" id="inputNewLikes" min="0" value="320" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nuevos Compartidos</label>
+                        <input type="number" id="inputNewShares" min="0" value="45" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">% proveniente de No Seguidores</label>
+                    <div class="flex items-center gap-3">
+                        <input type="range" id="inputNonFollowerRatio" min="10" max="90" value="42" oninput="document.getElementById('ratioValueLabel').textContent = this.value + '%'" class="w-full accent-indigo-600">
+                        <span id="ratioValueLabel" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 w-10 text-right">42%</span>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('metricsModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                        Guardar Registro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: VER Y AGREGAR COMENTARIOS EN PUBLICACIÓN -->
+    <div id="commentsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-fade-in flex flex-col max-h-[88vh]">
+            <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                    <span id="modalPostPlatformBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold mb-1"></span>
+                    <h3 id="modalPostTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Detalle de Comentarios</h3>
+                </div>
+                <button onclick="closeModal('commentsModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Lista de comentarios -->
+            <div id="modalCommentsList" class="flex-1 overflow-y-auto py-4 space-y-3">
+                <!-- Comentarios dinámicos -->
+            </div>
+
+            <!-- Formulario agregar comentario -->
+            <form onsubmit="handleAddComment(event)" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                <div class="flex gap-2">
+                    <input type="text" id="newCommentUser" placeholder="@usuario" required class="w-1/3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" id="newCommentText" placeholder="Escribe un nuevo comentario..." required class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
+                        <input type="checkbox" id="newCommentIsFollower" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>Es seguidor de la cuenta</span>
+                    </label>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                        Publicar Comentario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: NUEVA PUBLICACIÓN SIMULADA -->
+    <div id="newPostModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Registrar Nueva Publicación</h3>
+                <button onclick="closeModal('newPostModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="handleCreatePost(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Plataforma</label>
+                    <select id="newPostPlatform" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="instagram">Instagram</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="x">X (Twitter)</option>
+                        <option value="tiktok">TikTok</option>
+                        <option value="youtube">YouTube</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Título o Copy de la Publicación</label>
+                    <textarea id="newPostCaption" rows="3" required placeholder="Ej: Lanzamiento de nuestra nueva guía CX 2026..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Comentarios iniciales</label>
+                        <input type="number" id="newPostCommentsCount" min="0" value="18" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Compartidos iniciales</label>
+                        <input type="number" id="newPostSharesCount" min="0" value="24" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('newPostModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Agregar Publicación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: CONFIRMACIÓN DE REINICIO (Reemplaza confirm()) -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">¿Restaurar datos iniciales?</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">
+                Se restablecerán los seguidores, visualizaciones, compartidos y comentarios a sus valores predeterminados.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('resetModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cancelar</button>
+                <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Sí, restaurar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIONES -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE APLICACIÓN Y DATOS                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * Configuración visual e iconos SVG oficiales de cada red social
+         */
+        const PLATFORMS = {
+            instagram: {
+                id: 'instagram',
+                name: 'Instagram',
+                handle: '@juliocesar.cx',
+                color: '#E1306C',
+                bgLight: 'bg-pink-50 text-pink-700 border-pink-200',
+                bgDark: 'dark:bg-pink-950/50 dark:text-pink-300 dark:border-pink-800',
+                barClass: 'bg-pink-500',
+                svg: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`
+            },
+            facebook: {
+                id: 'facebook',
+                name: 'Facebook',
+                handle: '/JulioCesarCX',
+                color: '#1877F2',
+                bgLight: 'bg-blue-50 text-blue-700 border-blue-200',
+                bgDark: 'dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800',
+                barClass: 'bg-blue-600',
+                svg: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>`
+            },
+            x: {
+                id: 'x',
+                name: 'X (Twitter)',
+                handle: '@jchuquipoma_cx',
+                color: '#0F172A',
+                colorDark: '#94A3B8',
+                bgLight: 'bg-slate-100 text-slate-800 border-slate-300',
+                bgDark: 'dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
+                barClass: 'bg-slate-700 dark:bg-slate-400',
+                svg: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
+            },
+            tiktok: {
+                id: 'tiktok',
+                name: 'TikTok',
+                handle: '@juliocesar.tech',
+                color: '#00F2FE',
+                colorChart: '#06B6D4',
+                bgLight: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+                bgDark: 'dark:bg-cyan-950/50 dark:text-cyan-300 dark:border-cyan-800',
+                barClass: 'bg-cyan-500',
+                svg: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
+            },
+            youtube: {
+                id: 'youtube',
+                name: 'YouTube',
+                handle: '@JulioCesarCX',
+                color: '#FF0000',
+                bgLight: 'bg-red-50 text-red-700 border-red-200',
+                bgDark: 'dark:bg-red-950/50 dark:text-red-300 dark:border-red-800',
+                barClass: 'bg-red-600',
+                svg: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
+            }
+        };
+
+        const STORAGE_KEY = 'socialpulse_cx_data_v1';
+
+        /**
+         * Estado inicial realista para las 5 redes sociales
+         */
+        const DEFAULT_DATA = {
+            metrics: {
+                instagram: {
+                    followers: 24850,
+                    growth: {
+                        daily: [42, 58, 51, 74, 89, 95, 112],
+                        weekly: [310, 390, 445, 521],
+                        monthly: [1240, 1480, 1690, 1920, 2150, 2410]
+                    },
+                    views: 148200,
+                    likesFollowers: 8420,
+                    likesNonFollowers: 5180,
+                    sharesFollowers: 940,
+                    sharesNonFollowers: 1320
+                },
+                facebook: {
+                    followers: 18420,
+                    growth: {
+                        daily: [18, 22, 19, 27, 31, 25, 34],
+                        weekly: [140, 165, 152, 176],
+                        monthly: [620, 710, 690, 810, 880, 945]
+                    },
+                    views: 92400,
+                    likesFollowers: 5120,
+                    likesNonFollowers: 2340,
+                    sharesFollowers: 780,
+                    sharesNonFollowers: 640
+                },
+                x: {
+                    followers: 12690,
+                    growth: {
+                        daily: [25, 40, 33, 62, 48, 55, 71],
+                        weekly: [210, 260, 295, 334],
+                        monthly: [820, 940, 1120, 1080, 1290, 1410]
+                    },
+                    views: 115800,
+                    likesFollowers: 3890,
+                    likesNonFollowers: 4210,
+                    sharesFollowers: 620,
+                    sharesNonFollowers: 1190
+                },
+                tiktok: {
+                    followers: 46300,
+                    growth: {
+                        daily: [120, 165, 140, 230, 310, 285, 390],
+                        weekly: [980, 1240, 1490, 1640],
+                        monthly: [3400, 4150, 4890, 5620, 6410, 7380]
+                    },
+                    views: 482500,
+                    likesFollowers: 14200,
+                    likesNonFollowers: 26800,
+                    sharesFollowers: 1850,
+                    sharesNonFollowers: 4620
+                },
+                youtube: {
+                    followers: 15940,
+                    growth: {
+                        daily: [15, 21, 28, 24, 36, 42, 49],
+                        weekly: [130, 168, 192, 215],
+                        monthly: [580, 690, 770, 890, 1020, 1180]
+                    },
+                    views: 214600,
+                    likesFollowers: 6740,
+                    likesNonFollowers: 4920,
+                    sharesFollowers: 540,
+                    sharesNonFollowers: 890
+                }
+            },
+            posts: [
+                {
+                    id: 'p1',
+                    platform: 'tiktok',
+                    title: '3 secretos de Experiencia del Cliente (CX) que duplican la retención en apps móviles 🚀',
+                    date: 'Hace 3 horas',
+                    views: '68.4K',
+                    shares: 1240,
+                    commentsCount: 148,
+                    sampleComments: [
+                        { user: '@marina.ux', text: '¡Excelente resumen! El punto 2 sobre fricción cero es clave.', isFollower: true, time: 'Hace 25 min' },
+                        { user: '@carlos_dev99', text: 'Llegué por Para Ti, directo a seguir la cuenta 🔥', isFollower: false, time: 'Hace 1 hora' },
+                        { user: '@sofia.marketing', text: '¿Podrías hacer una segunda parte enfocada en métricas NPS?', isFollower: true, time: 'Hace 2 horas' }
+                    ]
+                },
+                {
+                    id: 'p2',
+                    platform: 'instagram',
+                    title: 'Carrusel: Antes vs. Después de rediseñar el flujo de renovación digital ✨',
+                    date: 'Hace 8 horas',
+                    views: '24.1K',
+                    shares: 530,
+                    commentsCount: 92,
+                    sampleComments: [
+                        { user: '@andrea.design', text: 'La jerarquía visual quedó súper limpia, gran trabajo.', isFollower: true, time: 'Hace 1 hora' },
+                        { user: '@luis_emprende', text: 'Justo necesitaba esta referencia para mi proyecto.', isFollower: false, time: 'Hace 4 horas' }
+                    ]
+                },
+                {
+                    id: 'p3',
+                    platform: 'youtube',
+                    title: 'Tutorial completo: Cómo automatizar reportes omnicanal con Inteligencia Artificial',
+                    date: 'Hace 1 día',
+                    views: '39.8K',
+                    shares: 410,
+                    commentsCount: 116,
+                    sampleComments: [
+                        { user: '@valeria_data', text: 'Explicado paso a paso sin rodeos. ¡Gracias Julio!', isFollower: true, time: 'Hace 5 horas' },
+                        { user: '@tech_peru', text: 'Suscrito desde Lima, muy buen contenido educativo.', isFollower: false, time: 'Hace 12 horas' }
+                    ]
+                },
+                {
+                    id: 'p4',
+                    platform: 'x',
+                    title: 'Hilo 🧵: Por qué el 70% de los usuarios abandonan un proceso digital en los primeros 15 segundos.',
+                    date: 'Hace 1 día',
+                    views: '31.2K',
+                    shares: 685,
+                    commentsCount: 64,
+                    sampleComments: [
+                        { user: '@rodrigo_pm', text: 'Totalmente de acuerdo, menos pasos = mayor conversión.', isFollower: true, time: 'Hace 9 horas' }
+                    ]
+                },
+                {
+                    id: 'p5',
+                    platform: 'facebook',
+                    title: 'Infografía: Tendencias de atención omnicanal y analítica social para este año 📊',
+                    date: 'Hace 2 días',
+                    views: '16.5K',
+                    shares: 315,
+                    commentsCount: 47,
+                    sampleComments: [
+                        { user: '@patricia.gomez', text: 'Compartido con mi equipo de atención al cliente.', isFollower: true, time: 'Hace 1 día' }
+                    ]
+                }
+            ]
+        };
+
+        // Estado de la aplicación
+        let appData = loadData();
+        let selectedPlatform = 'all'; // 'all' | 'instagram' | 'facebook' | 'x' | 'tiktok' | 'youtube'
+        let currentPeriod = 'daily';  // 'daily' | 'weekly' | 'monthly'
+        let audienceMetric = 'likes'; // 'likes' | 'shares'
+        let activePostIdForComments = null;
+
+        // Instancias de Chart.js
+        let followersChartInstance = null;
+        let viewsChartInstance = null;
+        let audienceChartInstance = null;
+
+        /**
+         * Carga datos desde localStorage o usa los predeterminados
+         */
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn('No se pudo leer localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        /**
+         * Guarda datos en localStorage
+         */
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+        }
+
+        /**
+         * Formateador de números (ej. 12450 -> 12,450 o formato compacto)
+         */
+        function formatNumber(num) {
+            return new Intl.NumberFormat('es-PE').format(Math.round(num));
+        }
+
+        function formatCompact(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        /**
+         * Muestra notificación tipo toast no intrusiva
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-slate-900 dark:bg-indigo-600 text-white border-slate-700 dark:border-indigo-500'
+                : 'bg-amber-600 text-white border-amber-500';
+            
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium animate-fade-in ${colors}`;
+            toast.innerHTML = `
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3000);
+        }
+
+        /**
+         * Gestión de Modales
+         */
+        function openModal(modalId, context = null) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            if (modalId === 'metricsModal' && selectedPlatform !== 'all') {
+                document.getElementById('metricPlatform').value = selectedPlatform;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * Renderiza la barra superior de filtros por Red Social
+         */
+        function renderPlatformFilterBar() {
+            const bar = document.getElementById('platformFilterBar');
+            const items = [
+                {
+                    id: 'all',
+                    name: 'Vista General (5 Redes)',
+                    svg: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>`
+                },
+                ...Object.values(PLATFORMS)
+            ];
+
+            bar.innerHTML = items.map(item => {
+                const isActive = selectedPlatform === item.id;
+                const activeClasses = isActive
+                    ? 'bg-slate-900 text-white dark:bg-indigo-600 dark:text-white shadow-sm border-transparent'
+                    : 'bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800';
+                
+                return `
+                    <button onclick="selectPlatform('${item.id}')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap transition ${activeClasses}">
+                        ${item.svg}
+                        <span>${item.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectPlatform(platformId) {
+            selectedPlatform = platformId;
+            if (platformId !== 'all') {
+                document.getElementById('postPlatformSelect').value = platformId;
+            } else {
+                document.getElementById('postPlatformSelect').value = 'all';
+            }
+            renderAll();
+        }
+
+        /**
+         * Calcula totales agregados según la plataforma filtrada
+         */
+        function getAggregatedMetrics() {
+            const keys = selectedPlatform === 'all' ? Object.keys(PLATFORMS) : [selectedPlatform];
+            let followers = 0;
+            let views = 0;
+            let likesFollowers = 0;
+            let likesNonFollowers = 0;
+            let sharesFollowers = 0;
+            let sharesNonFollowers = 0;
+
+            keys.forEach(k => {
+                const m = appData.metrics[k];
+                followers += m.followers;
+                views += m.views;
+                likesFollowers += m.likesFollowers;
+                likesNonFollowers += m.likesNonFollowers;
+                sharesFollowers += m.sharesFollowers;
+                sharesNonFollowers += m.sharesNonFollowers;
+            });
+
+            const totalLikes = likesFollowers + likesNonFollowers;
+            const totalShares = sharesFollowers + sharesNonFollowers;
+            const totalComments = appData.posts
+                .filter(p => selectedPlatform === 'all' || p.platform === selectedPlatform)
+                .reduce((acc, p) => acc + p.commentsCount, 0);
+
+            return {
+                followers,
+                views,
+                likesFollowers,
+                likesNonFollowers,
+                totalLikes,
+                sharesFollowers,
+                sharesNonFollowers,
+                totalShares,
+                totalComments
+            };
+        }
+
+        /**
+         * Renderiza las 4 tarjetas superiores de KPIs
+         */
+        function renderKPIs() {
+            const agg = getAggregatedMetrics();
+            const labelScope = selectedPlatform === 'all' ? '5 plataformas activas' : PLATFORMS[selectedPlatform].name;
+            const nonFollowerPct = agg.totalLikes > 0 ? Math.round((agg.likesNonFollowers / agg.totalLikes) * 100) : 0;
+
+            const kpis = [
+                {
+                    title: 'Seguidores Totales',
+                    value: formatNumber(agg.followers),
+                    badge: '+8.4% este mes',
+                    badgeColor: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400',
+                    sub: labelScope,
+                    iconBg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400',
+                    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+                },
+                {
+                    title: 'Visualizaciones Totales',
+                    value: formatCompact(agg.views),
+                    badge: '+14.2% alcance',
+                    badgeColor: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-950/60 dark:text-cyan-400',
+                    sub: `${formatNumber(agg.views)} reproducciones`,
+                    iconBg: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/70 dark:text-cyan-400',
+                    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`
+                },
+                {
+                    title: 'Interacciones (Likes + Shares)',
+                    value: formatNumber(agg.totalLikes + agg.totalShares),
+                    badge: `${nonFollowerPct}% no seguidores`,
+                    badgeColor: 'text-pink-600 bg-pink-50 dark:bg-pink-950/60 dark:text-pink-400',
+                    sub: `${formatNumber(agg.totalLikes)} me gusta • ${formatNumber(agg.totalShares)} compartidos`,
+                    iconBg: 'bg-pink-50 text-pink-600 dark:bg-pink-950/70 dark:text-pink-400',
+                    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`
+                },
+                {
+                    title: 'Comentarios Recientes',
+                    value: formatNumber(agg.totalComments),
+                    badge: 'Tasa resp. 94%',
+                    badgeColor: 'text-amber-600 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-400',
+                    sub: 'En publicaciones monitoreadas',
+                    iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400',
+                    icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`
+                }
+            ];
+
+            document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-xl ${k.iconBg} flex items-center justify-center">
+                            ${k.icon}
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${k.badgeColor}">
+                            ${k.badge}
+                        </span>
+                    </div>
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${k.title}</p>
+                    <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5 tracking-tight">${k.value}</p>
+                    <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1 truncate">${k.sub}</p>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * FUNCIONALIDAD 1: Gráfico y resumen de crecimiento Diario / Semanal / Mensual
+         */
+        function setPeriod(period) {
+            currentPeriod = period;
+            renderFollowersSection();
+        }
+
+        function renderFollowersSection() {
+            // Actualizar estilos de botones de periodo
+            ['daily', 'weekly', 'monthly'].forEach(p => {
+                const btn = document.getElementById(`btn-period-${p}`);
+                if (p === currentPeriod) {
+                    btn.className = 'period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+                } else {
+                    btn.className = 'period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+                }
+            });
+
+            const labelsMap = {
+                daily: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                weekly: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'],
+                monthly: ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov']
+            };
+
+            const labels = labelsMap[currentPeriod];
+            const keys = selectedPlatform === 'all' ? Object.keys(PLATFORMS) : [selectedPlatform];
+
+            // Construir datasets por red social
+            const datasets = keys.map(k => {
+                const plat = PLATFORMS[k];
+                const series = appData.metrics[k].growth[currentPeriod];
+                const strokeColor = (k === 'x' && document.documentElement.classList.contains('dark')) ? '#cbd5e1' : (plat.colorChart || plat.color);
+                return {
+                    label: plat.name,
+                    data: series,
+                    borderColor: strokeColor,
+                    backgroundColor: strokeColor + '22',
+                    borderWidth: 2.5,
+                    tension: 0.38,
+                    fill: selectedPlatform !== 'all',
+                    pointRadius: 3.5,
+                    pointHoverRadius: 6
+                };
+            });
+
+            // Calcular estadísticas resumen del periodo
+            let totalPeriodGain = 0;
+            datasets.forEach(ds => {
+                totalPeriodGain += ds.data.reduce((a, b) => a + b, 0);
+            });
+            const avgPerPoint = Math.round(totalPeriodGain / labels.length);
+            const lastPointGain = datasets.reduce((sum, ds) => sum + ds.data[ds.data.length - 1], 0);
+
+            const periodNames = { daily: 'últimos 7 días', weekly: 'últimas 4 semanas', monthly: 'últimos 6 meses' };
+            const unitNames = { daily: 'Promedio / día', weekly: 'Promedio / sem', monthly: 'Promedio / mes' };
+
+            document.getElementById('followersPeriodSummary').innerHTML = `
+                <div>
+                    <span class="text-[11px] text-slate-400 block">Ganancia (${periodNames[currentPeriod]})</span>
+                    <span class="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400">+${formatNumber(totalPeriodGain)}</span>
+                </div>
+                <div>
+                    <span class="text-[11px] text-slate-400 block">${unitNames[currentPeriod]}</span>
+                    <span class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100">+${formatNumber(avgPerPoint)}</span>
+                </div>
+                <div>
+                    <span class="text-[11px] text-slate-400 block">Último registro</span>
+                    <span class="text-sm sm:text-base font-extrabold text-indigo-600 dark:text-indigo-400">+${formatNumber(lastPointGain)}</span>
+                </div>
+            `;
+
+            // Renderizar Chart.js
+            const ctx = document.getElementById('followersChart').getContext('2d');
+            if (followersChartInstance) followersChartInstance.destroy();
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.18)';
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+
+            followersChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: textColor, usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11 } }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: textColor, font: { family: 'Inter', size: 11 } } },
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: { family: 'Inter', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        /**
+         * FUNCIONALIDAD 2: Visualizaciones de contenido por aplicación
+         */
+        function renderViewsSection() {
+            const keys = Object.keys(PLATFORMS);
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.18)';
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+
+            const labels = keys.map(k => PLATFORMS[k].name);
+            const dataValues = keys.map(k => appData.metrics[k].views);
+            const bgColors = keys.map(k => {
+                if (selectedPlatform !== 'all' && selectedPlatform !== k) {
+                    return isDark ? 'rgba(71, 85, 105, 0.35)' : 'rgba(203, 213, 225, 0.5)';
+                }
+                if (k === 'x' && isDark) return '#94a3b8';
+                return PLATFORMS[k].colorChart || PLATFORMS[k].color;
+            });
+
+            const ctx = document.getElementById('viewsChart').getContext('2d');
+            if (viewsChartInstance) viewsChartInstance.destroy();
+
+            viewsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Visualizaciones',
+                        data: dataValues,
+                        backgroundColor: bgColors,
+                        borderRadius: 8,
+                        maxBarThickness: 38
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${formatNumber(ctx.raw)} visualizaciones`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: textColor, font: { family: 'Inter', size: 11 } } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            ticks: {
+                                color: textColor,
+                                font: { family: 'Inter', size: 11 },
+                                callback: (val) => formatCompact(val)
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Lista desglosada debajo del gráfico
+            const totalAllViews = dataValues.reduce((a, b) => a + b, 0);
+            document.getElementById('viewsBreakdownList').innerHTML = keys.map(k => {
+                const plat = PLATFORMS[k];
+                const v = appData.metrics[k].views;
+                const pct = totalAllViews > 0 ? ((v / totalAllViews) * 100).toFixed(1) : 0;
+                const highlight = selectedPlatform === k ? 'ring-1 ring-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/30' : 'bg-slate-50/80 dark:bg-slate-800/50';
+                return `
+                    <div onclick="selectPlatform('${selectedPlatform === k ? 'all' : k}')" class="cursor-pointer flex items-center justify-between px-3 py-2 rounded-xl ${highlight} hover:bg-slate-100 dark:hover:bg-slate-800 transition text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="p-1 rounded-lg border ${plat.bgLight} ${plat.bgDark}">${plat.svg}</span>
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">${plat.name}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-slate-400 font-medium">${pct}%</span>
+                            <span class="font-bold text-slate-900 dark:text-white w-16 text-right">${formatNumber(v)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * FUNCIONALIDAD 3: Interacciones de Seguidores vs No Seguidores (Me gusta y Compartidos)
+         */
+        function setAudienceMetric(metric) {
+            audienceMetric = metric;
+            renderAudienceSection();
+        }
+
+        function renderAudienceSection() {
+            ['likes', 'shares'].forEach(m => {
+                const btn = document.getElementById(`btn-aud-${m}`);
+                if (m === audienceMetric) {
+                    btn.className = 'aud-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-900 text-pink-600 dark:text-pink-400 shadow-sm';
+                } else {
+                    btn.className = 'aud-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+                }
+            });
+
+            const keys = selectedPlatform === 'all' ? Object.keys(PLATFORMS) : [selectedPlatform];
+            let sumFollowers = 0;
+            let sumNonFollowers = 0;
+
+            const followerArr = keys.map(k => {
+                const val = audienceMetric === 'likes' ? appData.metrics[k].likesFollowers : appData.metrics[k].sharesFollowers;
+                sumFollowers += val;
+                return val;
+            });
+
+            const nonFollowerArr = keys.map(k => {
+                const val = audienceMetric === 'likes' ? appData.metrics[k].likesNonFollowers : appData.metrics[k].sharesNonFollowers;
+                sumNonFollowers += val;
+                return val;
+            });
+
+            const grandTotal = sumFollowers + sumNonFollowers;
+            const pctFollowers = grandTotal > 0 ? Math.round((sumFollowers / grandTotal) * 100) : 0;
+            const pctNonFollowers = grandTotal > 0 ? 100 - pctFollowers : 0;
+            const metricLabel = audienceMetric === 'likes' ? 'Me gusta' : 'Compartidos';
+
+            document.getElementById('audienceRatioCards').innerHTML = `
+                <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">De Seguidores</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-indigo-600 text-white">${pctFollowers}%</span>
+                    </div>
+                    <p class="text-lg font-extrabold text-slate-900 dark:text-white mt-1">${formatNumber(sumFollowers)}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${metricLabel} de comunidad fiel</p>
+                </div>
+                <div class="p-3 rounded-xl bg-pink-50/70 dark:bg-pink-950/40 border border-pink-100 dark:border-pink-900/60">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-pink-700 dark:text-pink-300">No Seguidores</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-pink-600 text-white">${pctNonFollowers}%</span>
+                    </div>
+                    <p class="text-lg font-extrabold text-slate-900 dark:text-white mt-1">${formatNumber(sumNonFollowers)}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${metricLabel} por descubrimiento</p>
+                </div>
+            `;
+
+            const ctx = document.getElementById('audienceChart').getContext('2d');
+            if (audienceChartInstance) audienceChartInstance.destroy();
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.18)';
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+
+            audienceChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: keys.map(k => PLATFORMS[k].name),
+                    datasets: [
+                        {
+                            label: 'Seguidores',
+                            data: followerArr,
+                            backgroundColor: '#6366f1',
+                            borderRadius: 6,
+                            maxBarThickness: 36
+                        },
+                        {
+                            label: 'No Seguidores',
+                            data: nonFollowerArr,
+                            backgroundColor: '#ec4899',
+                            borderRadius: 6,
+                            maxBarThickness: 36
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: textColor, usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11 } }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { family: 'Inter', size: 11 } } },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            ticks: { color: textColor, font: { family: 'Inter', size: 11 }, callback: v => formatCompact(v) }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * FUNCIONALIDAD 4: Registro de Compartidos o Reposteados del contenido publicado
+         */
+        function incrementShare(platformKey, amount = 1) {
+            appData.metrics[platformKey].sharesNonFollowers += amount;
+            saveData();
+            renderAll();
+            showToast(`+${amount} compartido${amount > 1 ? 's' : ''} registrado en ${PLATFORMS[platformKey].name}`);
+        }
+
+        function renderSharesSection() {
+            const keys = Object.keys(PLATFORMS);
+            let totalGlobalShares = 0;
+            const platformShares = {};
+
+            keys.forEach(k => {
+                const total = appData.metrics[k].sharesFollowers + appData.metrics[k].sharesNonFollowers;
+                platformShares[k] = total;
+                totalGlobalShares += total;
+            });
+
+            document.getElementById('totalSharesCounter').textContent = formatNumber(totalGlobalShares);
+
+            // Renderizar tabla interactiva
+            document.getElementById('sharesTableBody').innerHTML = keys.map(k => {
+                const plat = PLATFORMS[k];
+                const shares = platformShares[k];
+                const views = appData.metrics[k].views;
+                const viralRate = views > 0 ? ((shares / views) * 100).toFixed(2) : '0.00';
+                const isSelected = selectedPlatform === k;
+                const rowHighlight = isSelected ? 'bg-amber-50/60 dark:bg-amber-950/20' : '';
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition ${rowHighlight}">
+                        <td class="py-2.5 px-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="p-1.5 rounded-lg border ${plat.bgLight} ${plat.bgDark}">${plat.svg}</span>
+                                <div>
+                                    <p class="font-semibold text-slate-800 dark:text-slate-100 text-xs sm:text-sm">${plat.name}</p>
+                                    <p class="text-[11px] text-slate-400">${plat.handle}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-2 text-right font-extrabold text-slate-900 dark:text-white">
+                            ${formatNumber(shares)}
+                        </td>
+                        <td class="py-2.5 px-2 text-right hidden sm:table-cell">
+                            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                ${viralRate}%
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-2 text-right">
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="incrementShare('${k}', 1)" class="px-2 py-1 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-950 dark:hover:bg-amber-900 dark:text-amber-300 transition active:scale-95" title="Sumar 1 compartido">
+                                    +1
+                                </button>
+                                <button onclick="incrementShare('${k}', 10)" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition active:scale-95" title="Sumar 10 compartidos">
+                                    +10
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Barra proporcional
+            document.getElementById('sharesProgressBar').innerHTML = keys.map(k => {
+                const pct = totalGlobalShares > 0 ? (platformShares[k] / totalGlobalShares) * 100 : 20;
+                return `<div style="width: ${pct}%" class="${PLATFORMS[k].barClass} h-full transition-all duration-500" title="${PLATFORMS[k].name}: ${pct.toFixed(1)}%"></div>`;
+            }).join('');
+        }
+
+        /**
+         * FUNCIONALIDAD 5: Cantidad de comentarios en las últimas publicaciones
+         */
+        function renderPosts() {
+            const filterVal = document.getElementById('postPlatformSelect').value;
+            const filteredPosts = appData.posts.filter(p => filterVal === 'all' || p.platform === filterVal);
+
+            const totalComments = filteredPosts.reduce((sum, p) => sum + p.commentsCount, 0);
+            document.getElementById('totalCommentsBadge').textContent = `${formatNumber(totalComments)} comentarios`;
+
+            const grid = document.getElementById('postsGrid');
+            if (filteredPosts.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-10 text-slate-400 text-sm">
+                        No hay publicaciones registradas para esta plataforma.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredPosts.map(post => {
+                const plat = PLATFORMS[post.platform];
+                const lastComment = post.sampleComments[0];
+
+                return `
+                    <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 p-4 flex flex-col justify-between hover:border-indigo-300 dark:hover:border-indigo-700 transition">
+                        <div>
+                            <!-- Cabecera publicación -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${plat.bgLight} ${plat.bgDark}">
+                                    ${plat.svg}
+                                    <span>${plat.name}</span>
+                                </span>
+                                <span class="text-[11px] font-medium text-slate-400">${post.date}</span>
+                            </div>
+
+                            <!-- Texto de la publicación -->
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 line-clamp-2 mb-3">
+                                ${post.title}
+                            </p>
+
+                            <!-- Vista previa último comentario -->
+                            ${lastComment ? `
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 mb-3">
+                                    <div class="flex items-center justify-between text-[11px] mb-0.5">
+                                        <span class="font-bold text-indigo-600 dark:text-indigo-400">${lastComment.user}</span>
+                                        <span class="text-slate-400">${lastComment.time}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 truncate">"${lastComment.text}"</p>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Pie de tarjeta: Contadores y botón interactuar -->
+                        <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                            <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                                <span class="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400" title="Cantidad de comentarios">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                    ${formatNumber(post.commentsCount)}
+                                </span>
+                                <span class="inline-flex items-center gap-1" title="Compartidos">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                                    ${formatNumber(post.shares)}
+                                </span>
+                            </div>
+
+                            <button onclick="openCommentsModal('${post.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:hover:bg-indigo-900 dark:text-indigo-300 transition">
+                                Ver / Comentar
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Abre modal de comentarios para una publicación específica
+         */
+        function openCommentsModal(postId) {
+            activePostIdForComments = postId;
+            const post = appData.posts.find(p => p.id === postId);
+            if (!post) return;
+
+            const plat = PLATFORMS[post.platform];
+            const badge = document.getElementById('modalPostPlatformBadge');
+            badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold mb-1 border ${plat.bgLight} ${plat.bgDark}`;
+            badge.innerHTML = `${plat.svg} <span>${plat.name} • ${post.commentsCount} comentarios</span>`;
+
+            document.getElementById('modalPostTitle').textContent = post.title;
+            renderModalCommentsList(post);
+            openModal('commentsModal');
+        }
+
+        function renderModalCommentsList(post) {
+            const list = document.getElementById('modalCommentsList');
+            list.innerHTML = post.sampleComments.map(c => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-900 dark:text-white">${c.user}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${c.isFollower ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300'}">
+                                ${c.isFollower ? 'Seguidor' : 'No seguidor'}
+                            </span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${c.time}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${c.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function handleAddComment(e) {
+            e.preventDefault();
+            const post = appData.posts.find(p => p.id === activePostIdForComments);
+            if (!post) return;
+
+            let user = document.getElementById('newCommentUser').value.trim();
+            if (!user.startsWith('@')) user = '@' + user;
+            const text = document.getElementById('newCommentText').value.trim();
+            const isFollower = document.getElementById('newCommentIsFollower').checked;
+
+            post.sampleComments.unshift({
+                user,
+                text,
+                isFollower,
+                time: 'Ahora mismo'
+            });
+            post.commentsCount += 1;
+
+            document.getElementById('newCommentText').value = '';
+            saveData();
+            renderModalCommentsList(post);
+            
+            // Actualizar badge del modal
+            const plat = PLATFORMS[post.platform];
+            document.getElementById('modalPostPlatformBadge').innerHTML = `${plat.svg} <span>${plat.name} • ${post.commentsCount} comentarios</span>`;
+
+            renderAll();
+            showToast('Comentario publicado y contador actualizado');
+        }
+
+        /**
+         * Maneja el formulario de registro de métricas nuevas
+         */
+        function handleMetricsSubmit(e) {
+            e.preventDefault();
+            const plat = document.getElementById('metricPlatform').value;
+            const newFollowers = parseInt(document.getElementById('inputNewFollowers').value, 10) || 0;
+            const newViews = parseInt(document.getElementById('inputNewViews').value, 10) || 0;
+            const newLikes = parseInt(document.getElementById('inputNewLikes').value, 10) || 0;
+            const newShares = parseInt(document.getElementById('inputNewShares').value, 10) || 0;
+            const nonFollowerRatio = (parseInt(document.getElementById('inputNonFollowerRatio').value, 10) || 40) / 100;
+
+            const m = appData.metrics[plat];
+            m.followers += newFollowers;
+            m.views += newViews;
+
+            // Actualizar series de crecimiento (último punto de diario, semanal y mensual)
+            m.growth.daily[m.growth.daily.length - 1] += newFollowers;
+            m.growth.weekly[m.growth.weekly.length - 1] += newFollowers;
+            m.growth.monthly[m.growth.monthly.length - 1] += newFollowers;
+
+            // Distribuir likes y shares entre seguidores y no seguidores
+            const nfLikes = Math.round(newLikes * nonFollowerRatio);
+            const fLikes = newLikes - nfLikes;
+            m.likesNonFollowers += nfLikes;
+            m.likesFollowers += fLikes;
+
+            const nfShares = Math.round(newShares * nonFollowerRatio);
+            const fShares = newShares - nfShares;
+            m.sharesNonFollowers += nfShares;
+            m.sharesFollowers += fShares;
+
+            saveData();
+            closeModal('metricsModal');
+            renderAll();
+            showToast(`Métricas de ${PLATFORMS[plat].name} actualizadas con éxito`);
+        }
+
+        /**
+         * Maneja la creación de una nueva publicación simulada
+         */
+        function handleCreatePost(e) {
+            e.preventDefault();
+            const platform = document.getElementById('newPostPlatform').value;
+            const title = document.getElementById('newPostCaption').value.trim();
+            const commentsCount = parseInt(document.getElementById('newPostCommentsCount').value, 10) || 0;
+            const shares = parseInt(document.getElementById('newPostSharesCount').value, 10) || 0;
+
+            const newPost = {
+                id: 'p' + Date.now(),
+                platform,
+                title,
+                date: 'Recién publicado',
+                views: '1.2K',
+                shares,
+                commentsCount,
+                sampleComments: [
+                    { user: '@audiencia_cx', text: '¡Gran publicación! Muy útil la información compartida.', isFollower: true, time: 'Hace un instante' }
+                ]
+            };
+
+            appData.posts.unshift(newPost);
+            appData.metrics[platform].sharesFollowers += shares;
+            saveData();
+            closeModal('newPostModal');
+            document.getElementById('newPostCaption').value = '';
+            renderAll();
+            showToast(`Publicación agregada a ${PLATFORMS[platform].name}`);
+        }
+
+        /**
+         * Restaura los datos de fábrica
+         */
+        function confirmResetData() {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData();
+            closeModal('resetModal');
+            renderAll();
+            showToast('Datos restaurados a valores iniciales', 'info');
+        }
+
+        /**
+         * Descarga el archivo HTML completo y autocontenido
+         */
+        function downloadStandaloneHTML() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Connect-stats_Julio_Cesar_Chuquipoma_Aguilar.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Archivo HTML descargado correctamente');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al generar la descarga', 'info');
+            }
+        }
+
+        /**
+         * Alternar modo claro / oscuro
+         */
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            renderFollowersSection();
+            renderViewsSection();
+            renderAudienceSection();
+        }
+
+        document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
+        document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+
+        /**
+         * Renderiza todos los módulos del dashboard
+         */
+        function renderAll() {
+            renderPlatformFilterBar();
+            renderKPIs();
+            renderFollowersSection();
+            renderViewsSection();
+            renderAudienceSection();
+            renderSharesSection();
+            renderPosts();
+        }
+
+        // Inicialización al cargar la ventana
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
